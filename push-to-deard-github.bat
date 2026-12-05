@@ -2,15 +2,15 @@
 chcp 65001 >nul
 setlocal EnableExtensions EnableDelayedExpansion
 
-set "REPO_URL=https://github.com/arshadali85579-star/pragati-nursing-school.git"
+set "REPO_URL=https://github.com/deard0338-cloud/pragati-nursaig.git"
+set "REMOTE_NAME=deard"
 
 echo ============================================================
-echo   Pragati Nursing School - One-Click GitHub Push
+echo   Pragati Nursing School - Push to Second GitHub Account
 echo   Target: %REPO_URL%
 echo ============================================================
 echo.
 
-:: Move into the folder where this .bat file is located
 pushd "%~dp0"
 if errorlevel 1 (
     echo [ERROR] Could not open project directory.
@@ -18,7 +18,6 @@ if errorlevel 1 (
     exit /b 1
 )
 
-:: 1. Verify Git is installed
 where git >nul 2>nul
 if errorlevel 1 (
     echo [ERROR] Git is not installed or not in PATH.
@@ -28,7 +27,6 @@ if errorlevel 1 (
     exit /b 1
 )
 
-:: 2. Initialize Git repository if not already initialized
 if not exist ".git" (
     echo [1/5] Initializing new Git repository...
     git init -b main
@@ -41,33 +39,28 @@ if not exist ".git" (
     git branch -M main >nul 2>nul
 )
 
-:: 3. Ensure Git author name & email exist
+:: Scope Git credentials per repository URL so two GitHub accounts do not clash
+git config --local credential.https://github.com.useHttpPath true
+
 for /f "delims=" %%A in ('git config user.name 2^>nul') do set "GIT_NAME=%%A"
 for /f "delims=" %%A in ('git config user.email 2^>nul') do set "GIT_EMAIL=%%A"
+if "%GIT_NAME%"=="" git config user.name "deard0338-cloud"
+if "%GIT_EMAIL%"=="" git config user.email "deard0338-cloud@users.noreply.github.com"
 
-if "%GIT_NAME%"=="" (
-    git config user.name "arshadali85579-star"
-)
-if "%GIT_EMAIL%"=="" (
-    git config user.email "arshadali85579-star@users.noreply.github.com"
-)
-
-:: 4. Configure remote origin
-echo [2/5] Configuring GitHub remote origin...
-git remote get-url origin >nul 2>nul
+echo [2/5] Configuring GitHub remote (%REMOTE_NAME%)...
+git remote get-url %REMOTE_NAME% >nul 2>nul
 if errorlevel 1 (
-    git remote add origin "%REPO_URL%"
+    git remote add %REMOTE_NAME% "%REPO_URL%"
 ) else (
-    git remote set-url origin "%REPO_URL%"
+    git remote set-url %REMOTE_NAME% "%REPO_URL%"
 )
 if errorlevel 1 (
-    echo [ERROR] Failed to configure remote origin.
+    echo [ERROR] Failed to configure remote %REMOTE_NAME%.
     popd
     pause
     exit /b 1
 )
 
-:: 5. Stage all project files (node_modules, dist, data, .env ignored via .gitignore)
 echo [3/5] Staging project files...
 git add -A
 if errorlevel 1 (
@@ -77,12 +70,11 @@ if errorlevel 1 (
     exit /b 1
 )
 
-:: 6. Commit only if there are staged changes
 git diff --cached --quiet
 if errorlevel 1 (
     echo [4/5] Committing changes...
     for /f "delims=" %%T in ('powershell -NoProfile -Command "Get-Date -Format 'yyyy-MM-dd HH:mm'"') do set "NOW_TS=%%T"
-    git commit -m "Pragati Nursing School website update (!NOW_TS!)"
+    git commit -m "Pragati Nursing School website (!NOW_TS!)"
     if errorlevel 1 (
         echo [ERROR] Git commit failed.
         popd
@@ -90,22 +82,20 @@ if errorlevel 1 (
         exit /b 1
     )
 ) else (
-    echo [4/5] No new file changes to commit. Checking remote sync...
+    echo [4/5] No new file changes to commit. Syncing existing commits...
 )
 
-:: 7. If remote 'main' already has commits, pull/rebase cleanly first
-echo [5/5] Pushing code to GitHub (main)...
-git ls-remote --exit-code --heads origin main >nul 2>nul
+echo [5/5] Pushing code to GitHub (%REPO_URL%)...
+git ls-remote --exit-code --heads %REMOTE_NAME% main >nul 2>nul
 if not errorlevel 1 (
     echo Remote 'main' branch already exists. Syncing before push...
-    git pull origin main --rebase --autostash
+    git pull %REMOTE_NAME% main --rebase --autostash
     if errorlevel 1 (
         echo Rebase hit a conflict or unrelated history; attempting safe merge...
         git rebase --abort >nul 2>nul
-        git pull origin main --allow-unrelated-histories --no-edit
+        git pull %REMOTE_NAME% main --allow-unrelated-histories --no-edit
         if errorlevel 1 (
             echo [ERROR] Could not automatically merge with remote 'main'.
-            echo Resolve any conflicts shown above and run this file again.
             popd
             pause
             exit /b 1
@@ -113,27 +103,38 @@ if not errorlevel 1 (
     )
 )
 
-git push -u origin main
+git push -u %REMOTE_NAME% main
 if errorlevel 1 (
     echo.
     echo ============================================================
-    echo   [PUSH FAILED] Authentication or permission issue.
+    echo   [AUTH NEEDED] Could not push with current GitHub login.
+    echo   If Windows is signed into another GitHub account, we can
+    echo   clear the old token and open GitHub login for deard0338-cloud.
     echo ============================================================
-    echo If you saw "Permission denied to another username":
-    echo   1. Open Windows Credential Manager ^> Windows Credentials
-    echo   2. Remove the saved "git:https://github.com" entry
-    echo   3. Double-click push-to-github.bat again and sign in as
-    echo      arshadali85579-star in the browser popup.
-    echo ============================================================
-    popd
-    pause
-    exit /b 1
+    choice /C YN /M "Clear saved GitHub token and retry login now"
+    if errorlevel 2 (
+        popd
+        pause
+        exit /b 1
+    )
+    cmdkey /delete:git:https://github.com >nul 2>nul
+    cmdkey /delete:git:https://github.com/deard0338-cloud/pragati-nursaig.git >nul 2>nul
+    echo Retrying push - please sign in as deard0338-cloud in the popup...
+    git push -u %REMOTE_NAME% main
+    if errorlevel 1 (
+        echo [ERROR] Push still failed. Confirm the repo exists at:
+        echo         %REPO_URL%
+        echo         and you are signed in as deard0338-cloud.
+        popd
+        pause
+        exit /b 1
+    )
 )
 
 echo.
 echo ============================================================
-echo   SUCCESS! All code files pushed to GitHub without errors.
-echo   Repository: https://github.com/arshadali85579-star/pragati-nursing-school
+echo   SUCCESS - All code files pushed to GitHub without errors.
+echo   Repository: https://github.com/deard0338-cloud/pragati-nursaig
 echo ============================================================
 echo.
 popd

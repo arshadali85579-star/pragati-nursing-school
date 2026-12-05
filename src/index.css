@@ -1,0 +1,171 @@
+@import "tailwindcss";
+
+@theme {
+  --color-nursing-orange: #F15A0A;
+  --color-nursing-orange-hover: #D94E06;
+  --color-navy-primary: #233E70;
+  --color-navy-deep: #172A4E;
+  --color-royal-blue: #3159A5;
+  --color-healthcare-bg: #F5F8FC;
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-accent: "Manrope", "Inter", sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    font-family: var(--font-sans);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+  }
+
+  :focus-visible {
+    outline: 3px solid #3159A5;
+    outline-offset: 2px;
+  }
+}
+
+/* Visually hidden utility keeping content accessible to screen readers */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Native <details> Syllabus Accordion with progressive enhancement */
+.syllabus-details > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.syllabus-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.syllabus-details > summary .syllabus-chevron {
+  transition: rotate 0.2s ease;
+  rotate: -90deg;
+}
+
+.syllabus-details[open] > summary .syllabus-chevron {
+  rotate: 0deg;
+}
+
+.syllabus-details::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.syllabus-details:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .syllabus-details::details-content {
+    transition: block-size, content-visibility, display;
+    transition-duration: 0.28s;
+    transition-timing-function: ease-in-out;
+    transition-behavior: allow-discrete;
+  }
+}
+
+/* Native Tab selected underline indicator (WCAG 1.4.1 non-color shape cue) */
+[role="tab"] {
+  position: relative;
+}
+
+[role="tab"][aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 3px solid #F15A0A;
+}
+
+/* Native <dialog> modal scroll containment & backdrop */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgb(15 23 42 / 0.72);
+  backdrop-filter: blur(4px);
+}
+
+/* Navigation Drawer (<dialog>) swipe-friendly mobile sheet */
+.nav-drawer-dialog {
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+
+/* Accessible Form Validation after user interaction */
+:is(:user-invalid, .user-invalid-fallback) {
+  border-color: #d93025 !important;
+  background-color: #fef2f2 !important;
+}
+
+:is(:user-invalid, .user-invalid-fallback) ~ .field-error-msg {
+  display: flex;
+}
+
+:is(:user-valid, .user-valid-fallback) {
+  border-color: #15803d;
+}
+
+.field-error-msg {
+  display: none;
+}
+
+/* Subtle CSS Scroll-Driven Parallax & Entrance (progressive enhancement) */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes hero-image-parallax {
+      from {
+        transform: translateY(0px) scale(1.03);
+      }
+      to {
+        transform: translateY(-18px) scale(1.06);
+      }
+    }
+
+    .hero-parallax-img {
+      animation: hero-image-parallax linear both;
+      animation-timeline: scroll(block root);
+      animation-range: 0px 550px;
+    }
+  }
+}
+
+/* Clean grid background texture for healthcare blueprint feel */
+.bg-healthcare-grid {
+  background-image:
+    linear-gradient(to right, rgb(35 62 112 / 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(35 62 112 / 0.04) 1px, transparent 1px);
+  background-size: 36px 36px;
+}

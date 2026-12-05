@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: pragati-nursing-school
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "24.18.0"
+      - key: ADMIN_PASSCODE
+        value: pragati0733
